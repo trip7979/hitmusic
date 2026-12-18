@@ -7,23 +7,37 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#2a0f5c">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;background:#2a0f5c;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center;padding:1rem;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem}
-h1{font:900 2.6rem/1 system-ui;margin:0;color:#ffd23f}
-video{width:100%;max-width:22rem;aspect-ratio:1;object-fit:cover;border-radius:50%;border:8px solid #35e0d0;box-sizing:border-box}
-p{margin:0}
-a,button{display:block;box-sizing:border-box;border:0;border-radius:50%;width:11rem;height:11rem;background:#ff4f9a;color:#2a0f5c;font:900 1.3rem system-ui;text-decoration:none;box-shadow:0 10px 0 #a8205c}
-a{display:flex;align-items:center;justify-content:center;background:#35e0d0;box-shadow:0 10px 0 #17897f}
-a:active,button:active{transform:translateY(6px);box-shadow:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(circle at 50% 42%,#4a1d96,#1a0840 70%);color:#fff;font:16px/1.5 Unbounded,system-ui,sans-serif;text-align:center;padding:2rem 1.25rem;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:1.5rem}
+h1{font-size:clamp(1.6rem,8vw,2.4rem);font-weight:800;margin:0;letter-spacing:-.03em}
+.stage{position:relative;width:min(82vw,22rem,52dvh);aspect-ratio:1}
+.disc,video{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.disc{background:radial-gradient(circle,#1a0840 0 3%,#ffd23f 3.5% 17%,#ff4f9a 17.5% 31%,transparent 31.5%),conic-gradient(from 20deg,#0000,#fff3 12%,#0000 25% 50%,#fff3 62%,#0000 75%),repeating-radial-gradient(circle,#0e0a18 0 3px,#221a33 4px 5px);box-shadow:0 24px 50px #0009}
+.read .disc{animation:spin 2.4s linear infinite}
+video{object-fit:cover;border:6px solid #35e0d0;box-shadow:0 0 40px #35e0d088}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.read .disc{animation:none}}
+#msg{margin:0;font-size:.95rem;font-weight:500;min-height:3em}
+.actions{width:100%;max-width:22rem;display:flex;flex-direction:column;gap:.8rem}
+a,button{display:block;width:100%;padding:1.1rem;border:0;border-radius:99px;font:800 1.05rem Unbounded,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+a{background:#35e0d0;color:#10263a}
+button{background:#ff4f9a;color:#2a0f5c}
+.read button{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff6}
+a:active,button:active{transform:scale(.97)}
 [hidden]{display:none}
 </style>
 </head>
 <body>
 <h1>Battimusica</h1>
-<video id="v" playsinline muted hidden></video>
-<p id="msg">Inquadra il lato con il QR.</p>
+<div class="stage"><div class="disc"></div><video id="v" playsinline muted hidden></video></div>
+<p id="msg" role="status">Inquadra il lato della carta con il QR.</p>
+<div class="actions">
 <a id="play" hidden>▶ Apri in Spotify</a>
 <button id="scan">Scansiona una carta</button>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 const $=id=>document.getElementById(id),v=$('v'),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
@@ -31,7 +45,7 @@ let stream=null,busy=false;
 function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.hidden=true;$('scan').hidden=false}
 $('scan').onclick=async()=>{
   if(busy)return;busy=true;
-  $('play').hidden=true;$('msg').textContent='Inquadra il QR…';
+  $('play').hidden=true;document.body.classList.remove('read');$('msg').textContent='Inquadra il QR…';
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
     v.srcObject=stream;v.hidden=false;$('scan').hidden=true;
@@ -50,7 +64,7 @@ function tick(){
       const uri='spotify:track:'+m[1];
       $('play').href=uri;$('play').hidden=false;
       $('scan').textContent='Carta successiva';
-      $('msg').textContent='Carta letta.';
+      $('msg').textContent='Carta letta. Indovina l’anno!';document.body.classList.add('read');
       location.href=uri;
       return;
     }
